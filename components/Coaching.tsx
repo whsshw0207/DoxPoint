@@ -260,7 +260,7 @@ const REPLAY_PRODUCT = {
   steps: ['리플레이 코드 & 고민 전달', '영상 받을 날짜 조율', '녹화 피드백 영상 수령 (25~40분)'],
   originalPrice: '27,000원',
   price: '13,500원',
-  eventBadge: '오픈 할인 50%',
+  eventBadge: '할인 이벤트 50%',
   image: '/class/REPLAY.webp',
 }
 
@@ -548,14 +548,16 @@ function BasicCard({
 function ReplayCard({ product }: { product: typeof REPLAY_PRODUCT }) {
   const router = useRouter()
   const CLIP = 'polygon(14px 0%,100% 0%,100% calc(100% - 14px),calc(100% - 14px) 100%,0% 100%,0% 14px)'
+  const SMALL_CLIP = 'polygon(4px 0%,100% 0%,100% calc(100% - 4px),calc(100% - 4px) 100%,0% 100%,0% 4px)'
 
   return (
     <FadeUp className="mb-3">
       <div
         onClick={() => router.push(`/coaching/${product.id}`)}
-        className="group relative md:cursor-pointer overflow-hidden bg-[#0a0c12] border border-[#0066ff]/35 hover:border-[#0066ff]/70 transition-all duration-300 flex flex-row hover:scale-[1.015] hover:-translate-y-1 pointer-events-none md:pointer-events-auto"
+        className="group relative md:cursor-pointer overflow-hidden bg-[#0a0c12] flex flex-col md:flex-row md:items-start transition-all duration-300 hover:-translate-y-1 pointer-events-none md:pointer-events-auto"
         style={{
           clipPath: CLIP,
+          border: '1px solid rgba(0,102,255,0.35)',
           boxShadow: '0 0 40px rgba(0,102,255,0.12), inset 0 1px 0 rgba(255,255,255,0.08)',
           transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)',
         }}
@@ -569,123 +571,100 @@ function ReplayCard({ product }: { product: typeof REPLAY_PRODUCT }) {
             backgroundSize: '28px 28px',
           }}
         />
-        {/* 좌측 컬러 라인 */}
-        <div
-          className="absolute left-0 top-0 bottom-0 w-[3px]"
-          style={{ background: 'linear-gradient(to bottom, rgba(0,102,255,0.8), rgba(0,102,255,0.27))' }}
-        />
         {/* 호버 글로우 */}
         <div
           className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse at top left, rgba(0,102,255,0.14) 0%, transparent 60%)' }}
-        />
-        {/* 상단 라인 */}
-        <div
-          className="absolute top-0 left-0 right-0 h-px"
-          style={{ background: 'linear-gradient(to right, transparent, rgba(0,102,255,0.6), transparent)' }}
+          style={{ background: 'radial-gradient(ellipse at top right, rgba(0,102,255,0.14) 0%, transparent 60%)' }}
         />
 
-        {/* 썸네일 */}
-        <div className="relative shrink-0 w-[130px] lg:w-[calc((100%-36px)/4)] self-stretch overflow-hidden">
-          <div
-            className="absolute inset-0"
-            style={{ background: 'radial-gradient(circle at center, rgba(0,102,255,0.18) 0%, transparent 70%)' }}
-          />
+        {/* 썸네일 — 이미지 비율 그대로, 이 높이가 카드 높이 */}
+        <div className="relative shrink-0 w-full md:w-[40%] lg:w-[calc((100%-36px)/4)] aspect-[1447/1087]">
           <Image
             src={product.image}
             alt={product.name}
-            width={600}
-            height={400}
-            quality={80}
+            fill
+            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 40vw, 100vw"
+            quality={85}
             loading="lazy"
-            className="relative w-full h-full object-contain block"
+            className="object-cover"
           />
-          {/* 재생 아이콘 */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <span
-              className="w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center backdrop-blur-sm transition-transform duration-300 group-hover:scale-110"
-              style={{ background: 'rgba(0,102,255,0.22)', border: '1px solid rgba(0,102,255,0.55)' }}
-            >
-              <svg className="w-3.5 h-3.5 md:w-4 md:h-4 text-white translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </span>
-          </div>
         </div>
 
-        <div className="relative flex-1 flex flex-col gap-2.5 md:gap-3 p-4 md:p-6 min-w-0">
-          {/* NEW 뱃지 */}
-          <div>
-            <span
-              className="inline-flex items-center gap-1.5 text-[9px] md:text-[10px] font-black tracking-[0.25em] px-2.5 py-1.5"
-              style={{
-                color: '#4d94ff',
-                background: 'rgba(0,102,255,0.1)',
-                border: '1px solid rgba(0,102,255,0.4)',
-                clipPath: 'polygon(4px 0%,100% 0%,100% calc(100% - 4px),calc(100% - 4px) 100%,0% 100%,0% 4px)',
-              }}
-            >
-              <span className="w-1 h-1 rounded-full bg-[#4d94ff]" style={{ boxShadow: '0 0 6px rgba(0,102,255,0.9)' }} />
-              NEW
-            </span>
-          </div>
+        {/* 텍스트 영역 */}
+        <div className="relative flex-1 min-w-0 self-stretch flex gap-8 lg:gap-10 p-5 md:p-6 lg:px-8">
+          {/* 왼쪽: 뱃지 · 이름 · 설명 · 가격 */}
+          <div className="flex-1 min-w-0 flex flex-col">
+            <div>
+              <span
+                className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[0.25em] px-2.5 py-1.5"
+                style={{
+                  color: '#4d94ff',
+                  background: 'rgba(0,102,255,0.1)',
+                  border: '1px solid rgba(0,102,255,0.4)',
+                  clipPath: SMALL_CLIP,
+                }}
+              >
+                <span className="w-1 h-1 rounded-full bg-[#4d94ff]" style={{ boxShadow: '0 0 6px rgba(0,102,255,0.9)' }} />
+                NEW
+              </span>
+            </div>
 
-          {/* 이름 + 설명 */}
-          <div>
-            <h4 className="text-base md:text-lg font-black text-white leading-snug mb-1">{product.name}</h4>
-            <p className="typo-body-sm text-white/50 leading-relaxed" style={{ wordBreak: 'keep-all' }}>
+            <h4 className="mt-3 text-lg md:text-xl font-black text-white leading-snug">{product.name}</h4>
+            <p className="mt-1.5 typo-body-sm text-white/50 leading-relaxed" style={{ wordBreak: 'keep-all' }}>
               {product.desc}
             </p>
-          </div>
 
-          {/* 진행 단계 */}
-          <div className="hidden md:flex flex-col gap-2 py-1">
-            {product.steps.map((step, i) => (
-              <div key={i} className="flex items-start gap-2.5">
-                <span
-                  className="mt-0.5 shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black text-[#4d94ff]"
-                  style={{ background: 'rgba(0,102,255,0.14)', border: '1px solid rgba(0,102,255,0.4)' }}
-                >
-                  {i + 1}
-                </span>
-                <p className="typo-body-sm text-white/55 leading-snug" style={{ wordBreak: 'keep-all' }}>
-                  {step}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-auto pt-3 border-t border-white/[0.07]">
-            {product.eventBadge && (
+            <div className="mt-auto pt-5 pr-10 flex flex-wrap items-center gap-x-2.5 gap-y-2">
+              <span className="text-sm font-bold text-white/30 line-through">{product.originalPrice}</span>
+              <span className="text-xl md:text-2xl font-black text-[#f5c842] leading-none">{product.price}</span>
               <span
-                className="inline-block text-[9px] tracking-[0.2em] px-2 py-1 mb-1.5"
+                className="text-[10px] tracking-[0.15em] px-2 py-1"
                 style={{
-                  color: '#f97316',
-                  background: '#f9731618',
-                  border: '1px solid #f9731640',
-                  fontWeight: 900,
-                  clipPath: 'polygon(4px 0%,100% 0%,100% calc(100% - 4px),calc(100% - 4px) 100%,0% 100%,0% 4px)',
+                  color: '#000',
+                  background: '#f59e0b',
+                  fontWeight: 800,
+                  boxShadow: '0 0 8px rgba(245,158,11,0.45)',
+                  clipPath: SMALL_CLIP,
                 }}
               >
                 {product.eventBadge}
               </span>
-            )}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-baseline gap-1.5">
-                {product.originalPrice && (
-                  <span className="text-sm font-bold text-white/30 line-through">{product.originalPrice}</span>
-                )}
-                <span className="text-lg md:text-xl font-black text-[#f5c842]">{product.price}</span>
-              </div>
-              <Link href={`/coaching/${product.id}`} className="pointer-events-auto shrink-0">
-                <span className="w-7 h-7 rounded-full flex items-center justify-center bg-white/10 group-hover:bg-[#0066ff]/30 group-hover:translate-x-0.5 transition-all duration-300">
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </span>
-              </Link>
             </div>
           </div>
+
+          {/* 오른쪽: 진행 방식 타임라인 (lg 이상) */}
+          <div className="hidden lg:flex flex-col justify-center w-[320px] xl:w-[360px] shrink-0 pl-10 border-l border-white/[0.07]">
+            <p className="text-[10px] font-bold tracking-[0.3em] text-white/35 mb-4">진행 방식</p>
+            <ol className="relative flex flex-col gap-4">
+              <span className="absolute left-[11px] top-3 bottom-3 w-px bg-[#0066ff]/30" />
+              {product.steps.map((step, i) => (
+                <li key={i} className="relative flex items-center gap-3">
+                  <span
+                    className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black text-[#4d94ff] bg-[#0a0c12]"
+                    style={{ border: '1px solid rgba(0,102,255,0.55)', boxShadow: '0 0 8px rgba(0,102,255,0.25)' }}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="text-sm text-white/75 leading-snug" style={{ wordBreak: 'keep-all' }}>
+                    {step}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* 화살표 */}
+          <Link
+            href={`/coaching/${product.id}`}
+            className="absolute right-5 bottom-5 pointer-events-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-white/10 group-hover:bg-[#0066ff]/40 group-hover:translate-x-0.5 transition-all duration-300">
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </span>
+          </Link>
         </div>
       </div>
     </FadeUp>
