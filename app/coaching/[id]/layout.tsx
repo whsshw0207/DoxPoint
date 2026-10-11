@@ -29,6 +29,10 @@ const productMeta: Record<string, { title: string; description: string }> = {
     title: 'DOXPOINT | 프로 양성 OWCS 데뷔 엘리트 코스',
     description: 'Florida Mayhem, Toronto Defiant 출신 코치가 직접 전수하는 프로씬 노하우.',
   },
+  replay: {
+    title: 'DOXPOINT | 리플레이 피드백 녹화 영상 정밀 분석',
+    description: '리플레이 코드 하나로 받는 오버워치 프로 코치 DOX의 25~40분 녹화 피드백 영상.',
+  },
 }
 
 export async function generateMetadata({

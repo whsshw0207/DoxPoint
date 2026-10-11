@@ -42,6 +42,7 @@ interface Product {
   name: string
   price: string
   eventBadge?: string
+  originalPrice?: string
   copy: string
   desc: string
   color: string
@@ -159,6 +160,28 @@ const groupClass: Product = {
   ],
 }
 
+const replay: Product = {
+  id: 'replay',
+  badge: 'NEW',
+  name: '리플레이 피드백 · 녹화 영상 정밀 분석',
+  price: '13,500 KRW',
+  originalPrice: '27,000 KRW',
+  copy: '남의 강의 영상이 아닌, 내 경기 한 판에서 답을 찾다',
+  desc: '리플레이 코드 하나만 보내주시면 코치가 직접 분석한 25~40분 분량의 피드백 영상을 보내드립니다. 시간을 맞출 필요 없이, 원하는 때에 몇 번이고 돌려보며 복습할 수 있습니다.',
+  color: '#4d94ff',
+  whatYouGet: [
+    '내 플레이에서 반복되는 습관과 실수를 장면 단위로 확인',
+    '지금 티어에서 가장 먼저 고칠 우선순위 정리',
+    '영상으로 남아 언제든 다시 보며 복습 가능',
+  ],
+  roadmap: [
+    { label: '01', desc: '리플레이 전달 — 경쟁전 리플레이 코드와 평소 고민·질문 전달' },
+    { label: '02', desc: '일정 조율 — 피드백 영상을 받을 날짜 확정' },
+    { label: '03', desc: '정밀 분석 — 개념·이론 설명과 함께 플레이 습관, 기본기 피드백 (25~40분)' },
+    { label: '04', desc: '맞춤 연습 플랜 — 우선순위 요약과 혼자 연습 가능한 단계별 플랜 제시' },
+  ],
+}
+
 const guarantee: Product = {
   id: 'guarantee',
   badge: 'GUARANTEE',
@@ -201,7 +224,7 @@ const pro: Product = {
   ],
 }
 
-const PRODUCTS: Product[] = [pro, guarantee, monthly, short, twoHour, oneHour, groupClass]
+const PRODUCTS: Product[] = [pro, guarantee, monthly, short, twoHour, oneHour, groupClass, replay]
 
 /* ──────────────────────────────────────────────
    커리큘럼 카드
@@ -212,7 +235,7 @@ function StepCard({ step, color }: { step: RoadmapItem; color: string }) {
   const body = idx !== -1 ? step.desc.slice(idx + 3) : null
   return (
     <div
-      className="relative overflow-hidden p-5 bg-[#0f1118] border border-white/[0.07] hover:border-white/[0.14] transition-colors duration-300 flex flex-col justify-start"
+      className="relative overflow-hidden p-5 bg-[#0f1118] border border-white/[0.07] hover:border-white/[0.14] transition-colors duration-300 flex flex-col justify-start h-full"
       style={{
         minHeight: 120,
         clipPath: 'polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0% 100%,0% 10px)',
@@ -332,7 +355,7 @@ export default function CoachingDetailPage({ params }: { params: { id: string } 
           <p className="text-sm text-white/40 leading-relaxed mb-8">{product.desc}</p>
 
           {/* 가격 카드 + 스펙 타임라인 */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-5 sm:gap-8">
+          <div className="flex flex-col sm:flex-row items-stretch gap-5 sm:gap-8">
 
             {/* 좌: 가격 카드 */}
             <div
@@ -360,6 +383,9 @@ export default function CoachingDetailPage({ params }: { params: { id: string } 
                 </span>
               )}
               <p className="text-[10px] text-white/35 tracking-widest uppercase mb-1.5">가격</p>
+              {product.originalPrice && (
+                <p className="text-sm font-bold text-white/30 line-through mb-0.5">{product.originalPrice}</p>
+              )}
               <p className="text-3xl font-black" style={{ color: product.color }}>
                 {product.price}
               </p>
@@ -429,8 +455,8 @@ export default function CoachingDetailPage({ params }: { params: { id: string } 
                 )
               })()}
 
-              {/* 버튼 — 우측 정렬 */}
-              <div className="flex justify-end">
+              {/* 버튼 — 우측 정렬, 가격 카드 하단과 동일한 높이 */}
+              <div className="flex justify-end mt-auto">
                 <a
                   href="/contact"
                   className="inline-flex items-center gap-3 px-6 py-3.5 bg-[#0066ff] text-white font-bold text-sm tracking-wide hover:bg-[#0052cc] active:scale-[0.98] transition-all duration-300"
@@ -526,9 +552,9 @@ export default function CoachingDetailPage({ params }: { params: { id: string } 
               </div>
             </div>
             {/* 데스크탑: 기존 그리드 그대로 유지 (md 이상) */}
-            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
               {product.roadmap.map((step, i) => (
-                <FadeUp key={i} delay={i * 0.08}>
+                <FadeUp key={i} delay={i * 0.08} className="h-full">
                   <StepCard step={step} color={product.color} />
                 </FadeUp>
               ))}
@@ -589,6 +615,14 @@ export default function CoachingDetailPage({ params }: { params: { id: string } 
               },
               {
                 num: '04',
+                title: '리플레이 피드백 (녹화 상품)',
+                items: [
+                  '맞춤 제작되는 녹화 영상 상품으로, 결제 후 환불 불가',
+                  '분석할 리플레이 코드와 영상 수령일이 확정된 이후에는 코드 변경 불가',
+                ],
+              },
+              {
+                num: '05',
                 title: '일정 변경',
                 items: [
                   '강의 시작 24시간 전까지 요청 시 1회 가능',
@@ -596,12 +630,12 @@ export default function CoachingDetailPage({ params }: { params: { id: string } 
                 ],
               },
               {
-                num: '05',
+                num: '06',
                 title: '지각 및 기술적 문제',
                 items: ['수강생 귀책(기기/네트워크/지각) — 보충 없이 잔여 시간만 진행'],
               },
               {
-                num: '06',
+                num: '07',
                 title: '강사 귀책',
                 items: ['강사 사정으로 취소 시 — 일정 재조정 또는 100% 환불'],
               },

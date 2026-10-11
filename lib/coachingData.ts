@@ -47,6 +47,13 @@ export const coachingProducts = {
     price: "35,000원~",
     description: "소규모 그룹 코칭",
     spec: { duration: "단회", replay: "—", qna: "—", report: "세션 후 1회" }
+  },
+  replay: {
+    name: "리플레이",
+    badge: "NEW",
+    price: "13,500원",
+    description: "내 경기 1판을 정밀 분석하는 녹화 피드백",
+    spec: { duration: "녹화 25~40분", replay: "코드 1개", qna: "—", report: "—" }
   }
 }
 

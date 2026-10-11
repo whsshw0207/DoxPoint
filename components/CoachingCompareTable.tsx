@@ -13,6 +13,7 @@ const ID_MAP: Record<string, keyof typeof coachingProducts> = {
   '2hour':   '120',
   '1hour':   '60',
   group:     'group',
+  replay:    'replay',
 }
 
 const COLUMNS = [
@@ -23,6 +24,7 @@ const COLUMNS = [
   { routeId: '2hour' },
   { routeId: '1hour' },
   { routeId: 'group' },
+  { routeId: 'replay' },
 ] as const
 
 const ROWS = [
