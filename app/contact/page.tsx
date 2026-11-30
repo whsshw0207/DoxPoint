@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useLayoutEffect } from 'react'
+import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import GNB from '@/components/GNB'
 
@@ -57,6 +57,8 @@ export default function ContactPage() {
   })
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [copied, setCopied] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const discordInputRef = useRef<HTMLInputElement>(null)
   const [isMobile, setIsMobile] = useState(false)
   useLayoutEffect(() => { setIsMobile(window.innerWidth < 768) }, [])
 
@@ -66,8 +68,32 @@ export default function ContactPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // 폼 제출 시 바로 전송하지 않고 확인 팝업을 띄움 (브라우저 required 검증은 이미 통과한 상태)
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (status === 'loading') return
+    setConfirmOpen(true)
+  }
+
+  const closeConfirm = () => {
+    setConfirmOpen(false)
+    requestAnimationFrame(() => discordInputRef.current?.focus())
+  }
+
+  useEffect(() => {
+    if (!confirmOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setConfirmOpen(false)
+        requestAnimationFrame(() => discordInputRef.current?.focus())
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [confirmOpen])
+
+  const submitForm = async () => {
+    setConfirmOpen(false)
     setStatus('loading')
     const tier = form.tier
     const selectedProduct = form.lessonType
@@ -275,6 +301,7 @@ export default function ContactPage() {
                     디스코드 ID
                   </label>
                   <input
+                    ref={discordInputRef}
                     type="text"
                     name="discordId"
                     value={form.discordId}
@@ -317,6 +344,127 @@ export default function ContactPage() {
 
           </div>
         </div>
+
+        {/* Confirm popup (before submit) */}
+        <AnimatePresence>
+          {confirmOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4"
+              onClick={closeConfirm}
+            >
+              <motion.div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="confirm-title"
+                aria-describedby="confirm-desc"
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-[400px] bg-[#0d0f18] border border-[#f5c842]/30 overflow-hidden"
+                style={{
+                  clipPath: 'polygon(12px 0%,100% 0%,100% calc(100% - 12px),calc(100% - 12px) 100%,0% 100%,0% 12px)',
+                  boxShadow: '0 0 40px rgba(245,200,66,0.15)',
+                }}
+              >
+                {/* 상단 강조 띠 */}
+                <div className="h-[6px] w-full bg-[#f5c842]" />
+
+                <div className="px-6 pt-7 pb-6">
+                  {/* 경고 아이콘 */}
+                  <div
+                    className="mx-auto mb-4 flex items-center justify-center rounded-full"
+                    style={{ width: 52, height: 52, background: 'rgba(245,200,66,0.12)', border: '1px solid rgba(245,200,66,0.35)' }}
+                  >
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f5c842" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                      <line x1="12" y1="9" x2="12" y2="13" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                  </div>
+
+                  <h3
+                    id="confirm-title"
+                    className="text-center font-black text-white mb-2"
+                    style={{ fontSize: '18px', lineHeight: 1.3, letterSpacing: '-0.02em' }}
+                  >
+                    잠깐! 신청 전에 확인해 주세요
+                  </h3>
+                  <p
+                    id="confirm-desc"
+                    className="text-center text-white/45 leading-relaxed mb-5"
+                    style={{ fontSize: '14px' }}
+                  >
+                    코칭 일정 조율과 안내는 모두 <span className="font-bold text-[#f5c842]">디스코드</span>로 진행돼요.
+                  </p>
+
+                  {/* 강조 박스 */}
+                  <div
+                    className="flex items-start gap-2.5 mb-4 bg-[#f5c842]/[0.08] border border-[#f5c842]/30"
+                    style={{
+                      padding: '12px',
+                      clipPath: 'polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px)',
+                    }}
+                  >
+                    <svg className="shrink-0 mt-[2px]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f5c842" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <p className="font-semibold text-white/85 leading-relaxed" style={{ fontSize: '14px' }}>
+                      아이디가 틀리면 연락이 닿지 않아 코칭이 지연되거나 진행이 어려울 수 있어요.
+                    </p>
+                  </div>
+
+                  {/* 체크 리스트 */}
+                  <ul className="space-y-2 mb-6">
+                    {[
+                      '아이디 철자, 대소문자, 숫자를 다시 확인해 주세요',
+                      '신청 후 코치님께 친구 추가나 서버 입장을 해 두시면 훨씬 빠르게 연락받을 수 있어요',
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-white/60 leading-relaxed" style={{ fontSize: '13px' }}>
+                        <svg className="shrink-0 mt-[3px]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0066ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* 버튼 */}
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={closeConfirm}
+                      className="flex-1 py-3.5 border border-white/15 text-white/55 font-bold text-sm tracking-wide hover:border-white/35 hover:text-white active:scale-[0.98] transition-all duration-300"
+                      style={{
+                        clipPath: 'polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px)',
+                      }}
+                    >
+                      다시 확인하기
+                    </button>
+                    <button
+                      type="button"
+                      autoFocus
+                      onClick={submitForm}
+                      className="flex-1 py-3.5 bg-[#0066ff] text-white font-black text-sm tracking-wide hover:bg-[#0052cc] active:scale-[0.98] transition-all duration-300"
+                      style={{
+                        clipPath: 'polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px)',
+                        boxShadow: '0 0 28px rgba(0,102,255,0.30)',
+                      }}
+                    >
+                      확인했어요, 신청하기
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Success popup */}
         <AnimatePresence>
