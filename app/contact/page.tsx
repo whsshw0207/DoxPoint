@@ -17,7 +17,7 @@ const CHANNELS = [
   {
     label: 'KAKAO',
     sub: '카카오 오픈채팅',
-    href: 'https://open.kakao.com/placeholder',
+    href: 'https://open.kakao.com/me/dox94',
   },
 ]
 
@@ -404,26 +404,27 @@ export default function ContactPage() {
 
                   {/* 강조 박스 */}
                   <div
-                    className="flex items-start gap-2.5 mb-4 bg-[#f5c842]/[0.08] border border-[#f5c842]/30"
+                    className="mb-4 bg-[#f5c842]/[0.08] border border-[#f5c842]/30"
                     style={{
                       padding: '12px',
                       clipPath: 'polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px)',
                     }}
                   >
-                    <svg className="shrink-0 mt-[2px]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f5c842" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" y1="8" x2="12" y2="12" />
-                      <line x1="12" y1="16" x2="12.01" y2="16" />
-                    </svg>
-                    <p className="font-semibold text-white/85 leading-relaxed" style={{ fontSize: '14px' }}>
-                      아이디가 틀리면 연락이 닿지 않아 코칭이 지연되거나 진행이 어려울 수 있어요.
+                    <p className="text-center font-semibold text-white/85 leading-relaxed" style={{ fontSize: '15px' }}>
+                      <svg className="inline-block align-[-3px] mr-1.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f5c842" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      아이디가 틀리면 연락이 닿기 힘들어<br />
+                      코칭이 지연되거나 진행이 어려울 수 있습니다.
                     </p>
                   </div>
 
                   {/* 체크 리스트 */}
                   <ul className="space-y-2 mb-6">
                     {[
-                      '아이디 철자, 대소문자, 숫자를 다시 확인해 주세요',
+                      '아이디 철자, 숫자 등을 다시 확인해 주세요',
                       '신청 후 코치님께 친구 추가나 서버 입장을 해 두시면 훨씬 빠르게 연락받을 수 있어요',
                     ].map((item) => (
                       <li key={item} className="flex items-start gap-2 text-white/60 leading-relaxed" style={{ fontSize: '13px' }}>
