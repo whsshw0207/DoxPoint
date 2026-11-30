@@ -6,7 +6,7 @@ import GNB from '@/components/GNB'
 
 const WEBHOOK_URL = 'https://discord.com/api/webhooks/1503673199236223038/JnyZaZ0GVk5IGbRlRKEwlQjpxhKs_7Va-BNx1uJHQmgvyu5dx9V3gptvcWSZ97DCk0MB'
 
-const LESSON_TYPES = ['1시간', '2시간', '단기', '한달', '그룹', '티어보장', '프로양성']
+const LESSON_TYPES = ['리플레이', '1시간', '2시간', '단기', '한달', '그룹', '티어보장', '프로양성']
 
 const CHANNELS = [
   {
